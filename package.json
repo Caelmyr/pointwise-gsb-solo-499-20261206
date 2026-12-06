@@ -1,0 +1,11 @@
+{
+  "name": "fret-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "六弦排练台：原谱实拨、值班辨认、非支配试排与实夹复听",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "serve": "python3 -m http.server 8000"
+  }
+}

@@ -10,6 +10,8 @@ function reconcile(raw,bench,full=false) {
   let actual=fit(bench,raw.clip);
   for (const _ of raw.probes) actual=probe(actual);
   for (const _ of raw.takes) actual=hear(bench,actual);
+  // Half archives (first beat re-played only) round-trip as their true prefix;
+  // a retained full receipt must still cover every printed beat.
   if (JSON.stringify(actual)!==JSON.stringify(raw) || (full && actual.takes.length!==bench.strokes.length)) {
     throw new Error('Saved source, clip marks or performed beats disagree with the original.');
   }

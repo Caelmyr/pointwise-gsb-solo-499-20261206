@@ -2,22 +2,71 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fret Relay</title><link rel="stylesheet" href="style.css"></head>
 <body><header class="hero"><div><p>六弦排练台</p><h1>Fret Relay</h1></div><output id="status" aria-live="polite"></output></header>
+<nav class="tabs" aria-label="排练台分页">
+<button class="tab active" data-tab="bench">原谱实拨</button>
+<button class="tab" data-tab="duty">值班台</button>
+<button class="tab" data-tab="plan">班长试排</button>
+<button class="tab" data-tab="receive">夹头复听</button>
+</nav>
 <main>
-<section class="card" aria-labelledby="bench-title">
+<section class="card panel active" id="panel-bench" aria-labelledby="bench-title">
 <h2 id="bench-title">原谱与实拨</h2>
-<div class="controls"><label>原谱 <select id="score"><option value="demo">Single chord</option><option value="four">Four-chord part</option></select></label><button id="new">另开原谱</button><button id="play" class="primary">实拨当前三弦</button><button id="issue">签发原封</button></div>
+<div class="controls">
+<label>原谱 <select id="score"><option value="demo">Single chord</option><option value="four">Four-chord part</option></select></label>
+<button id="new">另开原谱</button><button id="play" class="primary">实拨当前三弦</button><button id="issue">签发原封</button>
+<button id="narrow" type="button">换窄屏开原档</button>
+</div>
 <p id="scoreline" class="readout"></p>
 <div id="strings" class="strings" aria-label="六弦指板"></div>
 <div class="table-wrap"><table><thead><tr><th>实拍</th><th>原音</th><th>实际弦和品</th><th>手位</th><th>手幅</th></tr></thead><tbody id="strokes"></tbody></table></div>
 <p id="totals" class="readout"></p><p id="seal"></p>
 </section>
-<section class="paper card" aria-labelledby="old-title"><div><h2 id="old-title">旧音谱与原证</h2><canvas id="roll" width="208" height="100" aria-label="只记录真实 MIDI 音的旧谱"></canvas></div>
-<div><audio id="audio" controls preload="none" aria-label="试听实拨"></audio><div class="controls"><button id="png">旧谱 PNG</button><button id="wav">实音 WAV</button><button id="csv">原拨 CSV</button></div><div class="controls"><button id="download">下载班档</button><button id="save">留在本台</button><button id="reopen">重开本台</button><label class="file">打开原档 <input id="open" type="file" accept="application/json,.json"></label></div></div></section>
-<section class="card" aria-labelledby="receive-title"><h2 id="receive-title">夹头复听</h2>
-<div class="controls"><label>实夹 <select id="head"><option value="bass">Bass clip</option><option value="treble">Treble clip</option><option value="covered">Covered bass clip</option></select></label><button id="fit">装夹</button><button id="probe">实测下一个弦口</button><button id="hear" class="primary">复拨下一拍</button></div>
+
+<section class="paper card panel" id="panel-evidence" aria-labelledby="old-title">
+<div><h2 id="old-title">旧音谱与原证</h2><canvas id="roll" width="208" height="100" aria-label="只记录真实 MIDI 音的旧谱"></canvas></div>
+<div><audio id="audio" controls preload="none" aria-label="试听实拨"></audio>
+<div class="controls"><button id="png">旧谱 PNG</button><button id="wav">实音 WAV</button><button id="csv">原拨 CSV</button></div>
+<div class="controls"><button id="download">下载班档</button><button id="save">留在本台</button><button id="reopen">重开本台</button><label class="file">打开原档 <input id="open" type="file" accept="application/json,.json"></label></div>
+</div></section>
+
+<section class="card panel" id="panel-duty" aria-labelledby="duty-title">
+<h2 id="duty-title">值班台 · 旧音辨认与原票识别</h2>
+<p class="readout">旧图 PNG 与试听 WAV 只留 MIDI 音高：多种可行与不合实际抓法听样相同，实际手位/手幅须待补原票。导入原拨 CSV 后按各自原读独立重算，绝不把另一票当作本票抓法。</p>
+<div class="controls">
+<label>辨认原谱 <select id="duty-score"><option value="demo">Single chord</option><option value="four">Four-chord part</option></select></label>
+<button id="duty-a" type="button">载入甲票 CSV</button>
+<button id="duty-b" type="button">载入乙票 CSV</button>
+<button id="duty-compare" type="button">比较两份票据</button>
+<button id="duty-save" type="button">留存待补</button>
+</div>
+<input id="duty-file" type="file" accept="text/csv,.csv" hidden>
+<h3>仅看旧图/试听时的待补</h3>
+<div id="duty-traces" class="backlog"></div>
+<h3>实际原票识别</h3>
+<div id="duty-tickets" class="backlog"></div>
+<h3>待补清单</h3>
+<ul id="duty-backlog" class="backlog-list"></ul>
+</section>
+
+<section class="card panel" id="panel-plan" aria-labelledby="plan-title">
+<h2 id="plan-title">班长试排 · 非支配取舍（试排不签工票）</h2>
+<p class="readout">从已弹过的当前工单重算：前缀保留真实费用，调紧约束或封住真弦只约束后续。一条实谱能同时保持/改善两项且至少一项更好，被压住的谱不推荐；相同代价不同用弦并列可选。</p>
+<div class="controls">
+<label>最宽手幅 ≤ <input id="plan-span" type="number" min="0" max="12" value="3" class="num"></label>
+<label>总换把 ≤ <input id="plan-shift" type="number" min="0" max="24" value="8" class="num"></label>
+<fieldset id="plan-blocked" class="blocked"><legend>封住真弦（只约束后续）</legend></fieldset>
+<button id="plan-run" type="button">从当前工单重算</button>
+<button id="plan-reset" type="button">恢复原限</button>
+</div>
+<p id="plan-summary" class="readout"></p>
+<div class="table-wrap"><table><thead><tr><th>取舍</th><th>总换把</th><th>最大手幅</th><th>逐拍实弦实品（试排，不入原账）</th></tr></thead><tbody id="plan-rows"></tbody></table></div>
+</section>
+
+<section class="card panel" id="panel-receive" aria-labelledby="receive-title"><h2 id="receive-title">夹头复听</h2>
+<div class="controls"><label>实夹 <select id="head"><option value="bass">Bass clip</option><option value="treble">Treble clip</option><option value="covered">Covered bass clip</option></select></label><button id="fit">装夹</button><button id="probe">实测下一个弦口</button><button id="hear" class="primary">复拨下一拍</button><button id="half-save">存半档（只复拨首拍）</button></div>
 <p id="head-id"></p><div id="calibration" class="calibration" aria-label="实夹各弦停点"></div>
-<div class="table-wrap"><table><thead><tr><th>实拍</th><th>原弦</th><th>原品</th><th>原音</th><th>夹止点</th><th>有效品</th><th>实听</th></tr></thead><tbody id="heard"></tbody></table></div>
-<p id="legacy" class="readout"></p>
+<div class="table-wrap"><table><thead><tr><th>实拍</th><th>原弦</th><th>原品</th><th>原音</th><th>夹止点</th><th>有效品</th><th>实听</th><th>逐弦收退</th></tr></thead><tbody id="heard"></tbody></table></div>
+<p id="legacy" class="readout"></p><p id="verdict" class="readout"></p>
 <div class="controls"><button id="hearing-csv">复听原表 CSV</button><button id="hearing-wav">独立实音 WAV</button><button id="receive-save">留存本夹原票</button></div>
 <div id="receipts" aria-label="已存原票"></div>
 </section>
